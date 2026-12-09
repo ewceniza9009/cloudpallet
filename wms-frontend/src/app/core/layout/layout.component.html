@@ -1,5 +1,5 @@
 <mat-sidenav-container class="sidenav-container" [class.is-mobile]="isMobile()">
-   <mat-sidenav #drawer class="sidenav" [mode]="isMobile() ? 'over' : 'side'" [opened]="!isMobile() && isExpanded()" [class.collapsed]="!isExpanded()" [class.hidden-mobile-operator]="isMobile() && authService.currentUserRole() === 'Operator'">
+   <mat-sidenav #drawer class="sidenav" [mode]="isMobile() ? 'over' : 'side'" [opened]="isMobile() ? isMobileDrawerOpen() : isExpanded()" (closedStart)="isMobileDrawerOpen.set(false)" [class.collapsed]="!isMobile() && !isExpanded()" [class.hidden-mobile-operator]="isMobile() && authService.currentUserRole() === 'Operator'">
    <div class="sidebar-header">
       <img src="favicon.png" alt="Cloud Pallet Logo" class="brand-icon">
       <div class="brand-text">
@@ -9,15 +9,15 @@
    </div>
     <mat-nav-list>
       <!-- Dashboards Section -->
-      <div class="menu-heading clickable-heading" (click)="toggleDashboardsMenu()">
+      <button type="button" class="menu-heading clickable-heading" (click)="toggleDashboardsMenu()" [attr.aria-expanded]="isDashboardsExpanded()">
         <span>Intelligence</span>
-        @if (isExpanded()) {
+        @if (isExpanded() || isMobile()) {
         <mat-icon class="heading-icon">
           {{ isDashboardsExpanded() ? 'expand_less' : 'expand_more' }}
         </mat-icon>
         }
-      </div>
-      @if (isDashboardsExpanded() || !isExpanded()) {
+      </button>
+      @if (isDashboardsExpanded() || (!isExpanded() && !isMobile())) {
         <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link" matTooltip="Energy" [matTooltipDisabled]="isExpanded()">
           <mat-icon matListItemIcon>thermostat</mat-icon>
           <span mat-list-item-title>Energy Analytics</span>
@@ -34,15 +34,15 @@
 
       <!-- Operations Section -->
       @if (authService.hasRole('Operator')) {
-        <div class="menu-heading clickable-heading" (click)="toggleOperationsMenu()">
+        <button type="button" class="menu-heading clickable-heading" (click)="toggleOperationsMenu()" [attr.aria-expanded]="isOperationsExpanded()">
           <span>Warehouse Ops</span>
-          @if (isExpanded()) {
+          @if (isExpanded() || isMobile()) {
           <mat-icon class="heading-icon">
             {{ isOperationsExpanded() ? 'expand_less' : 'expand_more' }}
           </mat-icon>
           }
-        </div>
-        @if (isOperationsExpanded() || !isExpanded()) {
+        </button>
+        @if (isOperationsExpanded() || (!isExpanded() && !isMobile())) {
           <a mat-list-item routerLink="/yard" routerLinkActive="active-link" matTooltip="Yard" [matTooltipDisabled]="isExpanded()">
             <mat-icon matListItemIcon>local_parking</mat-icon>
             <span mat-list-item-title>Yard Management</span>
@@ -88,15 +88,15 @@
 
       <!-- Master Data Section -->
       @if (authService.hasRole('Admin') || authService.hasRole('Finance')) {
-        <div class="menu-heading clickable-heading" (click)="toggleSetupMenu()">
+        <button type="button" class="menu-heading clickable-heading" (click)="toggleSetupMenu()" [attr.aria-expanded]="isSetupExpanded()">
           <span>Master Files</span>
-          @if (isExpanded()) {
+          @if (isExpanded() || isMobile()) {
           <mat-icon class="heading-icon">
             {{ isSetupExpanded() ? 'expand_less' : 'expand_more' }}
           </mat-icon>
           }
-        </div>
-        @if (isSetupExpanded() || !isExpanded()) {
+        </button>
+        @if (isSetupExpanded() || (!isExpanded() && !isMobile())) {
           <!-- Warehouse & Layout -->
           <div class="sub-heading">Warehouse & Layout</div>
           <a mat-list-item routerLink="/setup/warehouses" routerLinkActive="active-link" matTooltip="Facility" [matTooltipDisabled]="isExpanded()">
@@ -148,15 +148,15 @@
 
         }
 
-        <div class="menu-heading clickable-heading" (click)="toggleAdminMenu()">
+        <button type="button" class="menu-heading clickable-heading" (click)="toggleAdminMenu()" [attr.aria-expanded]="isAdminExpanded()">
           <span>Administration</span>
-          @if (isExpanded()) {
+          @if (isExpanded() || isMobile()) {
           <mat-icon class="heading-icon">
             {{ isAdminExpanded() ? 'expand_less' : 'expand_more' }}
           </mat-icon>
           }
-        </div>
-        @if (isAdminExpanded() || !isExpanded()) {
+        </button>
+        @if (isAdminExpanded() || (!isExpanded() && !isMobile())) {
           <div class="sub-heading">Corporate Setup</div>
           <a mat-list-item routerLink="/admin/company" routerLinkActive="active-link" matTooltip="Company" [matTooltipDisabled]="isExpanded()">
             <mat-icon matListItemIcon>apartment</mat-icon>
@@ -181,15 +181,15 @@
       }
 
       <!-- Reports Section -->
-      <div class="menu-heading clickable-heading" (click)="toggleReportsMenu()">
+      <button type="button" class="menu-heading clickable-heading" (click)="toggleReportsMenu()" [attr.aria-expanded]="isReportsExpanded()">
         <span>Auditing</span>
-        @if (isExpanded()) {
+        @if (isExpanded() || isMobile()) {
         <mat-icon class="heading-icon">
           {{ isReportsExpanded() ? 'expand_less' : 'expand_more' }}
         </mat-icon>
         }
-      </div>
-      @if (isReportsExpanded() || !isExpanded()) {
+      </button>
+      @if (isReportsExpanded() || (!isExpanded() && !isMobile())) {
         @if (authService.hasRole('Admin') || authService.hasRole('Finance')) {
           <a mat-list-item routerLink="/reports/inventory-ledger" routerLinkActive="active-link" matTooltip="Ledger" [matTooltipDisabled]="isExpanded()">
             <mat-icon matListItemIcon>chrome_reader_mode</mat-icon>
@@ -217,12 +217,16 @@
    </mat-sidenav>
    <mat-sidenav-content>
       <mat-toolbar class="app-header">
-         <div class="header-section">
-            <button mat-icon-button (click)="toggleSidenav()" class="menu-toggle-button" *ngIf="!(isMobile() && authService.currentUserRole() === 'Operator')">
-               <mat-icon>{{ isExpanded() ? 'menu_open' : 'menu' }}</mat-icon>
+         <div class="header-section header-left">
+            <button mat-icon-button (click)="toggleSidenav()" class="menu-toggle-button" [attr.aria-label]="isMobile() ? (isMobileDrawerOpen() ? 'Close navigation menu' : 'Open navigation menu') : (isExpanded() ? 'Collapse sidebar' : 'Expand sidebar')" *ngIf="!(isMobile() && authService.currentUserRole() === 'Operator')">
+               <mat-icon>{{ isMobile() ? (isMobileDrawerOpen() ? 'close' : 'menu') : (isExpanded() ? 'menu_open' : 'menu') }}</mat-icon>
             </button>
-            <h2 class="header-title" *ngIf="!(isMobile() && authService.currentUserRole() === 'Operator')">Operations Command Center</h2>
-            <button mat-button class="mobile-menu-btn" *ngIf="isMobile() && authService.currentUserRole() === 'Operator'" routerLink="/mobile/menu">
+            <nav class="header-breadcrumb" aria-label="Breadcrumb" *ngIf="!(isMobile() && authService.currentUserRole() === 'Operator')">
+              <span class="breadcrumb-section">{{ currentSection() }}</span>
+              <span class="breadcrumb-separator" aria-hidden="true">/</span>
+              <h1 class="header-title">{{ currentTitle() }}</h1>
+            </nav>
+            <button mat-button class="mobile-menu-btn" *ngIf="isMobile() && authService.currentUserRole() === 'Operator'" routerLink="/mobile/menu" aria-label="Open mobile operator menu">
               <mat-icon>grid_view</mat-icon>
               <span>MENU</span>
             </button>
@@ -230,7 +234,7 @@
 
          <!-- Warehouse Dropdown (HIDE ON MOBILE FOR OPERATORS) -->
          <div class="header-section" *ngIf="!(isMobile() && authService.currentUserRole() === 'Operator')">
-            <button mat-button [matMenuTriggerFor]="warehouseMenu" class="warehouse-menu-button">
+            <button mat-button [matMenuTriggerFor]="warehouseMenu" class="warehouse-menu-button" aria-label="Select active warehouse">
                <mat-icon>location_on</mat-icon>
                <span class="warehouse-text">
                @if (warehouseState.selectedWarehouseId(); as selectedId) {
@@ -243,18 +247,22 @@
             </button>
          </div>
 
-         <!-- Action Section (CLEANUP FOR MOBILE) -->
-         <div class="header-section">
-            <button mat-icon-button (click)="toggleTheme()" [matTooltip]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'" class="header-icon-button" *ngIf="!isMobile()">
+         <!-- Action Section -->
+         <div class="header-section header-actions-bar">
+            <div class="signalr-pill" [ngClass]="'state-' + signalRService.connectionState()" [matTooltip]="'Real-time telemetry: ' + signalRService.connectionState()" *ngIf="!isMobile()">
+              <span class="signalr-dot" aria-hidden="true"></span>
+              <span class="signalr-label">{{ signalRService.connectionState() === 'connected' ? 'Live' : (signalRService.connectionState() === 'reconnecting' ? 'Reconnecting' : 'Offline') }}</span>
+            </div>
+            <button mat-icon-button (click)="toggleTheme()" [matTooltip]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'" [attr.aria-label]="isDarkMode() ? 'Switch to Light Mode' : 'Switch to Dark Mode'" class="header-icon-button">
                <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
             </button>
             <button mat-icon-button [matMenuTriggerFor]="notificationsMenu" matTooltip="Notifications"
-            class="header-icon-button" [aria-label]="notificationService.unreadCount() + ' new notifications'" *ngIf="!isMobile()">
+            class="header-icon-button" [attr.aria-label]="notificationService.unreadCount() + ' new notifications'">
             <mat-icon matBadgeColor="warn" aria-hidden="false"
                [matBadge]="notificationService.unreadCount()"
                [matBadgeHidden]="notificationService.unreadCount() === 0">notifications</mat-icon>
             </button>
-            <button mat-button class="user-profile-button" [matMenuTriggerFor]="userMenu">
+            <button mat-button class="user-profile-button" [matMenuTriggerFor]="userMenu" aria-label="Open user account menu">
                <mat-icon>account_circle</mat-icon>
                @if (currentUser(); as user) {
                <span *ngIf="!isMobile()">{{ user.email }}</span>
@@ -274,21 +282,23 @@
             }
          </mat-menu>
          <mat-menu #notificationsMenu="matMenu" class="notification-menu">
-            <div class="menu-header" style="margin-left: 10px; color: #006a6a;" (click)="stopPropagation($event)">
-               <span>Notifications</span>
-               <button mat-button (click)="notificationService.clearAll()">Clear All</button>
+            <div class="notification-menu-header" (click)="stopPropagation($event)">
+               <span class="notification-menu-title">Notifications</span>
+               <button mat-button type="button" class="clear-notifications-btn" (click)="notificationService.clearAll()">Clear All</button>
             </div>
-            @for (notification of notificationService.notifications().slice(0, 3); track notification.id) {
-            <div mat-menu-item class="notification-item" [class.is-read]="notification.isRead">
-               <mat-icon class="notification-icon">{{ notification.icon }}</mat-icon>
-               <div class="notification-content">
-                  <span class="notification-text">{{ notification.text }}</span>
-                  <span class="notification-time">{{ notification.time | date:'shortTime' }}</span>
-               </div>
+            <div class="notification-list">
+              @for (notification of notificationService.notifications().slice(0, 8); track notification.id) {
+              <div mat-menu-item class="notification-item" [class.is-read]="notification.isRead">
+                 <mat-icon class="notification-icon">{{ notification.icon }}</mat-icon>
+                 <div class="notification-content">
+                    <span class="notification-text">{{ notification.text }}</span>
+                    <span class="notification-time font-mono">{{ notification.time | date:'shortTime' }}</span>
+                 </div>
+              </div>
+              } @empty {
+              <div class="notification-empty-state">No new notifications</div>
+              }
             </div>
-            } @empty {
-            <div class="empty-state" style="margin-left: 10px; color: #006a6a;">No new notifications</div>
-            }
          </mat-menu>
          <mat-menu #userMenu="matMenu" class="user-profile-menu">
             @if (currentUser(); as user) {
@@ -321,7 +331,9 @@
          </mat-menu>
       </mat-toolbar>
       <main class="content">
-         <router-outlet></router-outlet>
+         @for (v of [warehouseViewVersion()]; track v) {
+           <router-outlet></router-outlet>
+         }
       </main>
    </mat-sidenav-content>
 </mat-sidenav-container>

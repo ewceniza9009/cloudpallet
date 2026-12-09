@@ -66,7 +66,7 @@
 .pick-groups-grid,
 .groups-grid {
   display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)) !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)) !important;
   gap: 1.5rem !important;
   width: 100% !important;
   align-items: stretch !important; // Balanced symmetry—items in a row match height
@@ -476,28 +476,7 @@
   }
 }
 
-// 6. Status Badges
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-
-  &.active {
-    background-color: #e6f4ea;
-    color: #137333;
-    border: 1px solid rgba(19, 115, 51, 0.15);
-  }
-
-  &.inactive {
-    background-color: #f1f3f4;
-    color: #5f6368;
-    border: 1px solid rgba(95, 99, 104, 0.15);
-  }
-}
+// 6. Status Badges (Consolidated below with semantic tokens)
 
 // 7. Detail Pane (Right)
 .detail-view {
@@ -612,7 +591,9 @@
   box-shadow: var(--glow-soft) !important;
   border-radius: 12px;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   .mat-mdc-card-header {
     padding: 0.75rem 1.25rem 0.5rem;
@@ -671,7 +652,7 @@
 // Layout for setup pages that split into list/detail or two columns
 .setup-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
   gap: 1rem;
   align-items: start;
 }
@@ -813,16 +794,6 @@
 }
 
 // 11. Overlays & Centered Spinners
-.spinner-overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.8);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 10;
-}
-
 .spinner-container,
 .spinner-container-page {
   display: flex !important;
@@ -873,40 +844,65 @@
   border-radius: inherit;
 }
 
-// 12. Standard status badges for various contexts
+// 12. Standard status badges for various contexts (Theme-aware semantic tokens)
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: 16px;
-  font-size: 0.75rem;
+  gap: 0.35rem;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--status-neutral-border);
+  background-color: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
 
-  &.draft,
-  &.pending {
-    background-color: #f1f5f9;
-    color: #475569;
-  }
-  &.inprogress {
-    background-color: #e0f2fe;
-    color: #0284c7;
-  }
+  &.active,
   &.completed,
+  &.status-completed,
   &.paid {
-    background-color: #dcfce7;
-    color: #16a34a;
+    background-color: var(--status-success-bg);
+    color: var(--status-success-fg);
+    border-color: var(--status-success-border);
   }
+
+  &.inprogress,
+  &.status-inprogress {
+    background-color: var(--status-info-bg);
+    color: var(--status-info-fg);
+    border-color: var(--status-info-border);
+  }
+
+  &.pending,
+  &.status-pending {
+    background-color: var(--status-warning-bg);
+    color: var(--status-warning-fg);
+    border-color: var(--status-warning-border);
+  }
+
   &.overdue,
   &.error {
-    background-color: #fef2f2;
-    color: #dc2626;
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+    border-color: var(--status-danger-border);
   }
-  &.cancelled {
-    background-color: #f1f5f9;
-    color: #94a3b8;
+
+  &.draft,
+  &.inactive {
+    background-color: var(--status-neutral-bg);
+    color: var(--status-neutral-fg);
+    border-color: var(--status-neutral-border);
+  }
+
+  &.cancelled,
+  &.status-cancelled {
+    background-color: var(--status-neutral-bg);
+    color: var(--status-neutral-fg);
+    border-color: var(--status-neutral-border);
     text-decoration: line-through;
+    opacity: 0.75;
   }
 }
 
@@ -933,7 +929,7 @@
     background-color: var(--mat-sys-surface) !important;
     border: 1px solid var(--mat-sys-outline) !important;
     border-radius: 6px !important;
-    transition: all 0.2s ease !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
     box-sizing: border-box !important;
     overflow: hidden !important;
     pointer-events: auto !important;
@@ -1089,6 +1085,12 @@
   height: 40px !important;
   margin-bottom: 0 !important;
 
+  @media (max-width: 768px) {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
   ::ng-deep .mat-mdc-date-range-input {
     height: 36px !important;
     display: flex !important;
@@ -1208,5 +1210,21 @@
         }
       }
     }
+  }
+}
+
+// 16. TOUCH ERGONOMICS FOR MOBILE / COARSE POINTERS
+@media (pointer: coarse), (max-width: 768px) {
+  .standard-table .mat-mdc-row,
+  .uom-table .mat-mdc-row,
+  .material-table .mat-mdc-row {
+    min-height: 44px !important;
+    height: auto !important;
+  }
+
+  .filter-actions button:not(.mat-mdc-icon-button),
+  .header-actions button,
+  .report-container .search-section button:not(.mat-mdc-icon-button) {
+    min-height: 44px !important;
   }
 }

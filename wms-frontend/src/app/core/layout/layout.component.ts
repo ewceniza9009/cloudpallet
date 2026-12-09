@@ -13,7 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router, RouterModule, NavigationEnd } from '@angular/router';
+import { Router, RouterModule, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { filter, map, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -53,9 +53,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
   public authService = inject(AuthService);
   public warehouseState = inject(WarehouseStateService);
   public notificationService = inject(NotificationService);
+  public signalRService = inject(SignalRService);
   private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
   private http = inject(HttpClient);
-  private signalRService = inject(SignalRService);
   private breakpointObserver = inject(BreakpointObserver);
 
   isHandset$ = this.breakpointObserver.observe(Breakpoints.Handset)
@@ -81,6 +82,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   isExpanded = signal(this.getSavedState('isExpanded', true));
+  isMobileDrawerOpen = signal(false);
+  warehouseViewVersion = signal(0);
+  currentSection = signal('Operations');
+  currentTitle = signal('Dashboard');
   warehouses = signal<WarehouseDto[]>([]);
   currentUser = this.authService.currentUser;
 
@@ -110,24 +115,49 @@ export class LayoutComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.applyTheme();
     this.loadWarehouses();
+    this.updateRouteMetadata();
 
     // Subscribe to mobile detection
     this.isHandset$.subscribe(isMobile => {
       this.isMobile.set(isMobile);
+      if (!isMobile) {
+        this.isMobileDrawerOpen.set(false);
+      }
       this.checkMobileOperatorRedirect();
     });
 
-    // Listen for navigation to re-check mobile state
+    // Listen for navigation to re-check mobile state and update header breadcrumb
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe(() => {
+      this.isMobileDrawerOpen.set(false);
+      this.updateRouteMetadata();
       this.checkMobileOperatorRedirect();
     });
 
     this.signalRService
       .startConnections()
-      .then(() => console.log('✅ SignalR connections established globally from LayoutComponent.'))
-      .catch(err => console.error('❌ Global SignalR connection failed:', err));
+      .catch(err => console.error('Global SignalR connection failed:', err));
+  }
+
+  private updateRouteMetadata(): void {
+    let route: ActivatedRoute | null = this.activatedRoute;
+    let section = '';
+    let title = '';
+
+    while (route) {
+      const data = route.snapshot.data;
+      if (data?.['section']) {
+        section = data['section'];
+      }
+      if (data?.['title']) {
+        title = data['title'];
+      }
+      route = route.firstChild;
+    }
+
+    this.currentSection.set(section || 'Operations');
+    this.currentTitle.set(title || 'Command Center');
   }
 
   private checkMobileOperatorRedirect(): void {
@@ -169,12 +199,19 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   onWarehouseChange(warehouseId: string): void {
+    if (warehouseId === this.warehouseState.selectedWarehouseId()) {
+      return;
+    }
     this.warehouseState.setSelectedWarehouseId(warehouseId);
-    window.location.reload();
+    this.warehouseViewVersion.update(v => v + 1);
   }
 
   toggleSidenav(): void {
-    this.isExpanded.update(expanded => !expanded);
+    if (this.isMobile()) {
+      this.isMobileDrawerOpen.update(open => !open);
+    } else {
+      this.isExpanded.update(expanded => !expanded);
+    }
   }
 
   toggleOperationsMenu(): void {

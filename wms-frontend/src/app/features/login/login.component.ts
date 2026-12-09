@@ -37,6 +37,11 @@ export class LoginComponent {
 
   isLoading = signal(false);
   isWakingUp = signal(false);
+  hidePassword = signal(true);
+
+  togglePasswordVisibility(): void {
+    this.hidePassword.update(hide => !hide);
+  }
 
   loginForm = this.fb.group({
     email: ['operator@wms.com', [Validators.required, Validators.email]],

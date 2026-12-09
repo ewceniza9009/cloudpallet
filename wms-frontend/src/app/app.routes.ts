@@ -54,6 +54,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        data: { section: 'Intelligence', title: 'Energy Analytics' },
         loadComponent: () =>
           import(
             './features/dashboard/energy-dashboard/energy-dashboard.component'
@@ -61,6 +62,7 @@ export const routes: Routes = [
       },
       {
         path: 'profile',
+        data: { section: 'Account', title: 'My Profile' },
         loadComponent: () =>
           import('./features/profile/profile.component').then(
             (c) => c.ProfileComponent
@@ -68,6 +70,7 @@ export const routes: Routes = [
       },
       {
         path: 'inventory-overview',
+        data: { section: 'Intelligence', title: 'Inventory Overview' },
         loadComponent: () =>
           import(
             './features/dashboard/inventory-overview/inventory-overview.component'
@@ -75,6 +78,7 @@ export const routes: Routes = [
       },
       {
         path: 'docks',
+        data: { section: 'Warehouse Ops', title: 'Dock Appointments' },
         loadComponent: () =>
           import(
             './features/dock-scheduling/dock-scheduler/dock-scheduler.component'
@@ -82,6 +86,7 @@ export const routes: Routes = [
       },
       {
         path: 'dock-monitoring',
+        data: { section: 'Intelligence', title: 'Live Dock Status' },
         loadComponent: () =>
           import('./features/dock-monitoring/dock-monitoring.component').then(
             (c) => c.DockMonitoringComponent
@@ -89,6 +94,7 @@ export const routes: Routes = [
       },
       {
         path: 'yard',
+        data: { section: 'Warehouse Ops', title: 'Yard Management' },
         loadComponent: () =>
           import('./features/yard/yard-management.component').then(
             (c) => c.YardManagementComponent
@@ -96,20 +102,23 @@ export const routes: Routes = [
       },
       {
         path: 'receiving',
+        data: { section: 'Warehouse Ops', title: 'Goods Receiving' },
         loadComponent: () =>
           import('./features/receiving/receiving.component').then(
             (c) => c.ReceivingComponent
           ),
       },
       {
-        path: 'receiving/:id',
+        path: 'receiving/new',
+        data: { section: 'Warehouse Ops', title: 'New Receiving Session' },
         loadComponent: () =>
           import('./features/receiving/receiving-session.component').then(
             (c) => c.ReceivingSessionComponent
           ),
       },
       {
-        path: 'receiving/new',
+        path: 'receiving/:id',
+        data: { section: 'Warehouse Ops', title: 'Receiving Session' },
         loadComponent: () =>
           import('./features/receiving/receiving-session.component').then(
             (c) => c.ReceivingSessionComponent
@@ -117,6 +126,7 @@ export const routes: Routes = [
       },
       {
         path: 'putaway',
+        data: { section: 'Warehouse Ops', title: 'Putaway Tasks' },
         loadComponent: () =>
           import('./features/putaway/putaway-list.component').then(
             (c) => c.PutawayListComponent
@@ -125,6 +135,7 @@ export const routes: Routes = [
 
       {
         path: 'inventory-manager',
+        data: { section: 'Warehouse Ops', title: 'Inventory Manager' },
         loadComponent: () =>
           import(
             './features/inventory/inventory-manager/inventory-manager.component'
@@ -133,6 +144,7 @@ export const routes: Routes = [
 
       {
         path: 'repacking',
+        data: { section: 'Warehouse Ops', title: 'Repacking' },
         loadComponent: () =>
           import('./features/inventory/repack/repack.component').then(
             (c) => c.RepackComponent
@@ -140,6 +152,7 @@ export const routes: Routes = [
       },
       {
         path: 'kitting',
+        data: { section: 'Warehouse Ops', title: 'Kitting' },
         loadComponent: () =>
           import('./features/inventory/kitting/kitting.component').then(
             (c) => c.KittingComponent
@@ -147,6 +160,7 @@ export const routes: Routes = [
       },
       {
         path: 'cycle-counting',
+        data: { section: 'Warehouse Ops', title: 'Cycle Counting' },
         loadComponent: () =>
           import(
             './features/inventory/cycle-counting/cycle-counting.component'
@@ -154,6 +168,7 @@ export const routes: Routes = [
       },
       {
         path: 'vas-transactions',
+        data: { section: 'Administration', title: 'VAS Transactions' },
         loadComponent: () =>
           import(
             './features/inventory/vas-transactions-list/vas-transactions-list.component'
@@ -161,6 +176,7 @@ export const routes: Routes = [
       },
       {
         path: 'tracer',
+        data: { section: 'Auditing', title: 'Pallet Tracer' },
         loadComponent: () =>
           import(
             './features/tracer/pallet-tracer/pallet-tracer.component'
@@ -168,6 +184,7 @@ export const routes: Routes = [
       },
       {
         path: 'picking',
+        data: { section: 'Warehouse Ops', title: 'Order Picking' },
         loadComponent: () =>
           import('./features/picking/picking.component').then(
             (c) => c.PickingComponent
@@ -175,6 +192,7 @@ export const routes: Routes = [
       },
       {
         path: 'shipping',
+        data: { section: 'Warehouse Ops', title: 'Shipping' },
         loadComponent: () =>
           import('./features/shipping/shipping.component').then(
             (c) => c.ShippingComponent
@@ -183,6 +201,7 @@ export const routes: Routes = [
       {
         path: 'billing',
         canActivate: [financeGuard],
+        data: { section: 'Administration', title: 'Billing & Invoicing' },
         loadComponent: () =>
           import('./features/billing/invoice-list/invoice-list.component').then(
             (c) => c.InvoiceListComponent
@@ -191,6 +210,7 @@ export const routes: Routes = [
       {
         path: 'billing/:id',
         canActivate: [financeGuard],
+        data: { section: 'Administration', title: 'Invoice Details' },
         loadComponent: () =>
           import(
             './features/billing/invoice-detail/invoice-detail.component'
@@ -199,6 +219,7 @@ export const routes: Routes = [
       {
         path: 'admin/company',
         canActivate: [adminGuard],
+        data: { section: 'Administration', title: 'Company Profile' },
         loadComponent: () =>
           import(
             './features/admin/company-management/company-management.component'
@@ -207,6 +228,7 @@ export const routes: Routes = [
       {
         path: 'setup/warehouses',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Warehouses' },
         loadComponent: () =>
           import(
             './features/admin/warehouse-management/warehouse-management.component'
@@ -238,6 +260,7 @@ export const routes: Routes = [
       {
         path: 'setup/rooms',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Rooms & Zones' },
         loadComponent: () =>
           import(
             './features/admin/location-management/location-management.component'
@@ -269,24 +292,28 @@ export const routes: Routes = [
       {
         path: 'setup/dock-yard',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Docks & Yards' },
         loadComponent: () => import('./features/admin/dock-yard-setup/dock-yard-setup.component')
           .then(c => c.DockYardSetupComponent)
       },
       {
         path: 'setup/suppliers',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Suppliers' },
         loadComponent: () => import('./features/admin/supplier-setup/supplier-setup.component')
           .then(c => c.SupplierSetupComponent)
       },
       {
         path: 'setup/accounts',
         canActivate: [adminGuard], // or financeGuard
+        data: { section: 'Master Files', title: 'Customers' },
         loadComponent: () => import('./features/admin/account-setup/account-setup.component')
           .then(c => c.AccountSetupComponent)
       },
       {
         path: 'setup/carriers',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Carriers' },
         loadComponent: () =>
           import(
             './features/admin/carrier-management/carrier-management.component'
@@ -318,18 +345,21 @@ export const routes: Routes = [
       {
         path: 'setup/units-of-measure',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Units of Measure' },
         loadComponent: () => import('./features/admin/uom-setup/uom-setup.component')
           .then(c => c.UomSetupComponent)
       },
       {
         path: 'setup/pallet-types',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Pallet Types' },
         loadComponent: () => import('./features/admin/pallet-type-setup/pallet-type-setup.component')
           .then(c => c.PalletTypeSetupComponent)
       },
       {
         path: 'admin/users',
         canActivate: [adminGuard],
+        data: { section: 'Administration', title: 'Users & Roles' },
         loadComponent: () =>
           import(
             './features/admin/user-management/user-management.component'
@@ -338,6 +368,7 @@ export const routes: Routes = [
       {
         path: 'admin/rates',
         canActivate: [financeGuard],
+        data: { section: 'Master Files', title: 'Rates' },
         loadComponent: () =>
           import(
             './features/admin/rate-management/rate-management.component'
@@ -369,6 +400,7 @@ export const routes: Routes = [
       {
         path: 'admin/materials',
         canActivate: [adminGuard],
+        data: { section: 'Master Files', title: 'Materials' },
         loadComponent: () =>
           import(
             './features/admin/material-management/material-management.component'
@@ -400,6 +432,7 @@ export const routes: Routes = [
       {
         path: 'reports/inventory-ledger',
         canActivate: [financeGuard],
+        data: { section: 'Auditing', title: 'Inventory Ledger' },
         loadComponent: () =>
           import(
             './features/reports/inventory-ledger/inventory-ledger.component'
@@ -408,6 +441,7 @@ export const routes: Routes = [
       {
         path: 'reports/stock-on-hand',
         canActivate: [financeGuard],
+        data: { section: 'Auditing', title: 'Stock on Hand' },
         loadComponent: () =>
           import(
             './features/reports/stock-on-hand/stock-on-hand.component'
@@ -416,6 +450,7 @@ export const routes: Routes = [
       {
         path: 'reports/custom',
         canActivate: [financeGuard],
+        data: { section: 'Auditing', title: 'Report Generator' },
         loadComponent: () =>
           import(
             './features/reports/custom-report/custom-report.component'
@@ -424,6 +459,7 @@ export const routes: Routes = [
       {
         path: 'reports/cycle-count-variance',
         canActivate: [financeGuard],
+        data: { section: 'Auditing', title: 'Cycle Count Variance' },
         loadComponent: () =>
           import(
             './features/reports/cycle-count-variance/cycle-count-variance.component'
@@ -432,6 +468,7 @@ export const routes: Routes = [
       {
         path: 'reports/activity-log',
         canActivate: [adminGuard],
+        data: { section: 'Auditing', title: 'Activity Logs' },
         loadComponent: () =>
           import('./features/reports/activity-log/activity-log.component').then(
             (c) => c.ActivityLogComponent

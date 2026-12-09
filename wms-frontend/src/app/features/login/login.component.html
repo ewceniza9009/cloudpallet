@@ -4,7 +4,7 @@
   <div class="auth-container">
     <mat-card class="auth-card glass-panel">
       <!-- Back Button -->
-      <button mat-icon-button class="back-btn" routerLink="/" matTooltip="Return Home">
+      <button mat-icon-button class="back-btn" routerLink="/" matTooltip="Return Home" aria-label="Return home">
         <mat-icon>arrow_back</mat-icon>
       </button>
 
@@ -25,13 +25,31 @@
           <mat-form-field appearance="outline" class="w-full form-field-glass">
             <mat-label>Email Address</mat-label>
             <mat-icon matPrefix>mail</mat-icon>
-            <input matInput formControlName="email" type="email" required [readonly]="isLoading()">
+            <input matInput formControlName="email" type="email" autocomplete="email" required [readonly]="isLoading()">
+            @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+              <mat-error>Email address is required</mat-error>
+            } @else if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+              <mat-error>Enter a valid email address</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field appearance="outline" class="w-full form-field-glass relative-z">
             <mat-label>Password</mat-label>
             <mat-icon matPrefix>lock</mat-icon>
-            <input matInput formControlName="password" type="password" required [readonly]="isLoading()">
+            <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'" autocomplete="current-password" required [readonly]="isLoading()">
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'"
+              [attr.aria-pressed]="!hidePassword()"
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
+              <mat-error>Password is required</mat-error>
+            }
           </mat-form-field>
 
           <!-- Waking Up Hint -->

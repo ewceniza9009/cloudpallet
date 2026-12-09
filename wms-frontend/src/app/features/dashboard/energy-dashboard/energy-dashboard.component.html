@@ -6,28 +6,52 @@
             <mat-card-title><mat-icon>thermostat</mat-icon> Real-Time Energy Dashboard</mat-card-title>
             <mat-card-subtitle>
               Live temperature monitoring across storage facilities (°C)
-              <span class="update-info">• Last update: {{ getLastUpdateTime() }}</span>
+              <span class="update-info">• Last update: <span class="font-mono">{{ getLastUpdateTime() }}</span></span>
             </mat-card-subtitle>
         </div>
-        <div class="status-indicator">
-          <div class="pulse-dot"
-              [class.offline]="roomTemperatures.length === 0 && !isLoading"
-              [class.connecting]="isLoading"
-              [class.live]="roomTemperatures.length > 0 && !isLoading"></div>
-          <span>{{ isLoading ? 'Connecting...' : (roomTemperatures.length > 0 ? 'Live' : 'Offline') }}</span>
-          @if(updateCount > 0){
-            <span class="update-count">({{ updateCount }})</span>
-          }
+        <div class="header-actions-group">
+          <div class="status-indicator">
+            <div class="pulse-dot"
+                [class.offline]="roomTemperatures.length === 0 && !isLoading"
+                [class.connecting]="isLoading"
+                [class.live]="roomTemperatures.length > 0 && !isLoading"></div>
+            <span>{{ isLoading ? 'Connecting...' : (roomTemperatures.length > 0 ? 'Live' : 'Offline') }}</span>
+            @if(updateCount > 0){
+              <span class="update-count font-mono">({{ updateCount }})</span>
+            }
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="initializeDashboard()"
+            [disabled]="isLoading"
+            aria-label="Refresh temperature data"
+          >
+            <mat-icon>refresh</mat-icon>
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
     </mat-card-header>
 
     <mat-card-content>
       @if (isLoading) {
-        <div class="loading-state">
-          <mat-progress-spinner diameter="48"></mat-progress-spinner>
-          <h3>Initializing Dashboard</h3>
-          <p>Connecting to real-time temperature monitoring system...</p>
+        <div class="dashboard-content" aria-busy="true" aria-label="Loading temperature telemetry">
+          <div class="kpi-grid">
+            @for (item of [1, 2, 3, 4]; track item) {
+              <div class="kpi-card skeleton-kpi-card">
+                <div class="skeleton-block skeleton-icon"></div>
+                <div class="kpi-data" style="flex: 1; gap: 8px;">
+                  <div class="skeleton-line" style="width: 55%; height: 24px;"></div>
+                  <div class="skeleton-line" style="width: 75%; height: 12px;"></div>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="chart-section">
+            <div class="skeleton-line" style="width: 220px; height: 18px; margin-bottom: 1.5rem;"></div>
+            <div class="skeleton-block" style="height: 320px;"></div>
+          </div>
         </div>
       } @else if (roomTemperatures.length > 0) {
         <div class="dashboard-content">
@@ -38,7 +62,7 @@
                 <mat-icon>thermostat</mat-icon>
               </div>
               <div class="kpi-data">
-                <span class="kpi-value">{{ calculateAverageTemp() | number:'1.1-1' }}°C</span>
+                <span class="kpi-value font-mono tabular-nums">{{ calculateAverageTemp() | number:'1.1-1' }}°C</span>
                 <span class="kpi-label">Avg. Temperature</span>
               </div>
             </div>
@@ -48,7 +72,7 @@
                 <mat-icon>ac_unit</mat-icon>
               </div>
               <div class="kpi-data">
-                <span class="kpi-value">{{ calculateMinTemp() | number:'1.1-1' }}°C</span>
+                <span class="kpi-value font-mono tabular-nums">{{ calculateMinTemp() | number:'1.1-1' }}°C</span>
                 <span class="kpi-label">Min. Temperature</span>
               </div>
             </div>
@@ -58,7 +82,7 @@
                 <mat-icon>whatshot</mat-icon>
               </div>
               <div class="kpi-data">
-                <span class="kpi-value">{{ calculateMaxTemp() | number:'1.1-1' }}°C</span>
+                <span class="kpi-value font-mono tabular-nums">{{ calculateMaxTemp() | number:'1.1-1' }}°C</span>
                 <span class="kpi-label">Max. Temperature</span>
               </div>
             </div>
@@ -68,10 +92,26 @@
                 <mat-icon>meeting_room</mat-icon>
               </div>
               <div class="kpi-data">
-                <span class="kpi-value">{{ roomTemperatures.length }}</span>
+                <span class="kpi-value font-mono tabular-nums">{{ roomTemperatures.length }}</span>
                 <span class="kpi-label">Rooms Monitored</span>
               </div>
             </div>
+          </div>
+
+          <!-- Monitored Rooms Status Strip -->
+          <div class="rooms-strip" aria-label="Monitored rooms status">
+            @for (room of roomTemperatures; track room.name) {
+              <div class="room-chip" [ngClass]="'status-' + getRoomStatus(room)">
+                <div class="room-chip-main">
+                  <span class="room-name">{{ room.name }}</span>
+                  <span class="room-temp font-mono tabular-nums">{{ room.value | number:'1.1-1' }}°C</span>
+                </div>
+                <span class="room-status-badge" [ngClass]="'status-' + getRoomStatus(room)">
+                  <mat-icon aria-hidden="true">{{ getRoomStatusIcon(room) }}</mat-icon>
+                  <span>{{ getRoomStatusLabel(room) }}</span>
+                </span>
+              </div>
+            }
           </div>
 
           <!-- Chart Section -->
@@ -103,8 +143,12 @@
       } @else {
         <div class="empty-state">
           <mat-icon>signal_wifi_off</mat-icon>
-          <h3>No Data Available</h3>
-          <p>Unable to connect to the temperature monitoring system.</p>
+          <h3>{{ hasError ? 'Connection Failed' : 'No Data Available' }}</h3>
+          <p>{{ hasError ? 'Unable to connect to the temperature monitoring system.' : 'No monitored cold storage rooms were found for this warehouse.' }}</p>
+          <button mat-flat-button color="primary" type="button" (click)="initializeDashboard()">
+            <mat-icon>refresh</mat-icon>
+            <span>Retry Connection</span>
+          </button>
         </div>
       }
     </mat-card-content>

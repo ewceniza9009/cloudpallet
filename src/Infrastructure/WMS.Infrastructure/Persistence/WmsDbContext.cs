@@ -138,7 +138,7 @@ public class WmsDbContext : IdentityDbContext<User, IdentityRole<Guid>, Guid>, I
     private void UpdateConcurrencyTokens()
     {
         var entries = ChangeTracker.Entries<MaterialInventory>()
-            .Where(e => e.State == EntityState.Modified);
+            .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
 
         foreach (var entry in entries)
         {

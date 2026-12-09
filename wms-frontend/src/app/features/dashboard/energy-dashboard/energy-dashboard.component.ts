@@ -2,13 +2,14 @@ import { Component, OnDestroy, OnInit, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NgxChartsModule, Color, ScaleType } from '@swimlane/ngx-charts';
 import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import {
   SignalRService,
   TemperatureAlert,
 } from '../../../core/services/signal-r.service';
 import { Subscription } from 'rxjs';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { WarehouseStateService } from '../../../core/services/warehouse-state.service';
@@ -31,8 +32,9 @@ interface ChartData {
     CommonModule,
     NgxChartsModule,
     MatCardModule,
+    MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
+    MatTooltipModule,
   ],
   templateUrl: './energy-dashboard.component.html',
   styleUrls: ['./energy-dashboard.component.scss'],
@@ -42,10 +44,14 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
   private http = inject(HttpClient);
   private warehouseState = inject(WarehouseStateService);
 
-  private sub!: Subscription;
+  private sub?: Subscription;
   private apiUrl = environment.apiUrl;
+  private roomTargets = new Map<string, number>();
+  private readonly handleResize = () => this.updateChartSize();
+
   roomTemperatures: ChartData[] = [];
   isLoading = true;
+  hasError = false;
   lastUpdateTime: Date | null = null;
   updateCount = 0;
   view: [number, number] = [800, 400];
@@ -77,10 +83,12 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
     const warehouseId = this.warehouseState.selectedWarehouseId();
     if (!warehouseId) {
       this.isLoading = false;
+      this.hasError = false;
       this.roomTemperatures = [];
       return;
     }
     this.isLoading = true;
+    this.hasError = false;
     this.updateCount = 0;
 
     const params = new HttpParams().set('warehouseId', warehouseId);
@@ -89,12 +97,16 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
       .get<RoomDto[]>(`${this.apiUrl}/Warehouse/rooms`, { params })
       .subscribe({
         next: (rooms) => {
+          this.roomTargets.clear();
+          rooms.forEach(room => this.roomTargets.set(room.roomName, room.targetTemperature));
+
           this.roomTemperatures = rooms.map((room) => ({
             name: room.roomName,
             value: room.targetTemperature,
           }));
           this.isLoading = false;
           this.lastUpdateTime = new Date();
+          setTimeout(() => this.updateChartSize());
 
           if (this.sub) {
             this.sub.unsubscribe();
@@ -109,6 +121,7 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
         error: (err: any) => {
           console.error('Failed to load initial room data', err);
           this.isLoading = false;
+          this.hasError = true;
         },
       });
   }
@@ -117,6 +130,10 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
     const selectedWarehouseId = this.warehouseState.selectedWarehouseId();
     if (alert.warehouseId !== selectedWarehouseId) {
       return;
+    }
+
+    if (!this.roomTargets.has(alert.roomName)) {
+      this.roomTargets.set(alert.roomName, alert.threshold);
     }
 
     const roomIndex = this.roomTemperatures.findIndex(
@@ -135,6 +152,28 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
     }
     this.updateCount++;
     this.lastUpdateTime = new Date();
+  }
+
+  getRoomStatus(room: ChartData): 'optimal' | 'warm' | 'critical' {
+    const target = this.roomTargets.get(room.name) ?? room.value;
+    const delta = room.value - target;
+    if (delta > 4) return 'critical';
+    if (delta > 1.5) return 'warm';
+    return 'optimal';
+  }
+
+  getRoomStatusLabel(room: ChartData): string {
+    const status = this.getRoomStatus(room);
+    if (status === 'critical') return 'Critical';
+    if (status === 'warm') return 'Warm';
+    return 'Optimal';
+  }
+
+  getRoomStatusIcon(room: ChartData): string {
+    const status = this.getRoomStatus(room);
+    if (status === 'critical') return 'error';
+    if (status === 'warm') return 'warning';
+    return 'check_circle';
   }
 
   calculateAverageTemp(): number {
@@ -168,14 +207,14 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
 
   private setupResponsiveChart(): void {
     this.updateChartSize();
-    window.addEventListener('resize', () => this.updateChartSize());
+    window.addEventListener('resize', this.handleResize);
   }
 
   private updateChartSize(): void {
     const container = document.querySelector('.chart-container');
     if (container) {
-      const width = Math.max(container.clientWidth - 40, 300);
-      this.view = [width, 400];
+      const width = Math.max(container.clientWidth - 40, 280);
+      this.view = [width, 380];
     }
   }
 
@@ -183,6 +222,6 @@ export class EnergyDashboardComponent implements OnInit, OnDestroy {
     if (this.sub) {
       this.sub.unsubscribe();
     }
-    window.removeEventListener('resize', () => this.updateChartSize());
+    window.removeEventListener('resize', this.handleResize);
   }
 }

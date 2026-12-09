@@ -148,17 +148,24 @@ mat-nav-list {
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    padding: 24px 12px 8px;
+    padding: 20px 12px 8px;
     opacity: 0.9;
+    background: transparent;
+    border: none;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
 
     &.clickable-heading {
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: color 0.2s;
+      border-radius: 6px;
+      transition: color 0.15s ease, background-color 0.15s ease;
       &:hover {
         color: var(--mat-sys-on-surface);
+        background-color: rgba(var(--mat-sys-primary-rgb), 0.06);
       }
       .heading-icon {
         font-size: 16px;
@@ -182,7 +189,7 @@ mat-nav-list {
     height: 42px;
     border-radius: 8px;
     margin-bottom: 4px;
-    transition: all 0.2s;
+    transition: background-color 0.15s ease, color 0.15s ease;
     overflow: visible;
 
     // Base visibility for nav items
@@ -274,25 +281,89 @@ mat-nav-list {
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid var(--mat-sys-outline-variant);
-  height: $header-height;
+  min-height: $header-height;
+  height: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: env(safe-area-inset-top) 24px 0 24px;
+  gap: 12px;
 
   .header-section {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    min-width: 0;
+
+    .header-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+
+      .breadcrumb-section {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--mat-sys-on-surface-variant);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+      }
+
+      .breadcrumb-separator {
+        color: var(--mat-sys-outline);
+        font-size: 0.8rem;
+      }
+    }
 
     .header-title {
       margin: 0;
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--mat-sys-primary);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px rgba(45, 212, 191, 0.2);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--mat-sys-on-surface);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  .signalr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    border: 1px solid var(--status-neutral-border);
+    background: var(--status-neutral-bg);
+    color: var(--status-neutral-fg);
+
+    .signalr-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    &.state-connected {
+      border-color: var(--status-success-border);
+      background: var(--status-success-bg);
+      color: var(--status-success-fg);
+    }
+
+    &.state-reconnecting {
+      border-color: var(--status-warning-border);
+      background: var(--status-warning-bg);
+      color: var(--status-warning-fg);
+    }
+
+    &.state-disconnected {
+      border-color: var(--status-danger-border);
+      background: var(--status-danger-bg);
+      color: var(--status-danger-fg);
     }
   }
 
@@ -309,7 +380,7 @@ mat-nav-list {
     border: 1px solid var(--mat-sys-outline);
     border-radius: 8px;
     color: var(--mat-sys-on-surface);
-    transition: all 0.2s;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 
     .mat-icon {
       font-size: 18px;
@@ -330,7 +401,7 @@ mat-nav-list {
     color: var(--mat-sys-on-surface);
     font-size: 0.85rem;
     font-weight: 600;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     background: transparent;
 
     .mat-icon {
@@ -360,101 +431,7 @@ mat-nav-list {
   }
 }
 
-// ==========================================================================
-// # HEADER MENUS (Warehouse, Notifications, User)
-// ==========================================================================
-::ng-deep .user-profile-menu {
-  background: var(--glass-bg) !important;
-  backdrop-filter: var(--glass-blur) !important;
-  -webkit-backdrop-filter: var(--glass-blur) !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
-  min-width: 240px !important;
-  margin-top: 8px !important;
-
-  .user-profile-header {
-    padding: 20px 20px 16px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    background: var(--mat-sys-surface-container-low) !important; // THEME AWARE DEPTH
-    border-bottom: 1px solid var(--mat-sys-outline-variant) !important;
-
-    .avatar-container {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: rgba(45, 212, 191, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--mat-sys-primary);
-      border: 1px solid rgba(45, 212, 191, 0.2);
-
-      .mat-icon {
-        font-size: 28px;
-        width: 28px;
-        height: 28px;
-      }
-    }
-
-    .user-details {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-
-      .user-email {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: var(--mat-sys-on-surface); // THEME AWARE EMAIL
-        line-height: 1.2;
-      }
-
-      .user-role-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.7rem;
-        font-weight: 700;
-        color: var(--mat-sys-primary);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-
-        .dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: var(--mat-sys-primary);
-          box-shadow: 0 0 6px var(--mat-sys-primary);
-        }
-      }
-    }
-  }
-
-  .menu-actions {
-    padding: 8px;
-    background: transparent;
-
-    button {
-      color: var(--mat-sys-on-surface) !important; // RELIABLE THEME CONTRAST
-      &:hover {
-        background: var(--mat-sys-surface-container-high) !important;
-      }
-    }
-
-    .logout-button {
-      border-radius: 8px !important;
-      font-weight: 600 !important;
-      color: var(--mat-sys-tertiary) !important; // RED FOR DANGER
-
-      &:hover {
-        background: rgba(244, 63, 94, 0.1) !important;
-      }
-    }
-  }
-}
+// Header overlay menus (.user-profile-menu, .notification-menu) are styled globally in styles.scss.
 
 .content {
   padding: 16px;
@@ -472,8 +449,10 @@ mat-nav-list {
 // ==========================================================================
 @media (max-width: 992px) {
   .app-header {
-    padding: 0 16px;
-    .warehouse-text {
+    padding: env(safe-area-inset-top) 16px 0 16px;
+    .warehouse-text,
+    .breadcrumb-section,
+    .breadcrumb-separator {
       display: none;
     }
   }
@@ -487,7 +466,80 @@ mat-nav-list {
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.1);
   }
 
-  .content {
+  ::ng-deep .notification-menu {
+  min-width: 300px !important;
+  max-width: min(380px, 92vw) !important;
+
+  .notification-menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    background: var(--mat-sys-surface-container-low);
+
+    .notification-menu-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--mat-sys-on-surface);
+    }
+
+    .clear-notifications-btn {
+      font-size: 0.78rem;
+      color: var(--mat-sys-primary) !important;
+      height: 30px !important;
+      min-height: 30px !important;
+      padding: 0 10px !important;
+    }
+  }
+
+  .notification-list {
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .notification-item {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px;
+    height: auto !important;
+    min-height: 52px !important;
+    padding: 10px 14px !important;
+
+    .notification-icon {
+      color: var(--mat-sys-primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .notification-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: normal;
+      line-height: 1.35;
+
+      .notification-text {
+        font-size: 0.82rem;
+        color: var(--mat-sys-on-surface);
+      }
+
+      .notification-time {
+        font-size: 0.72rem;
+        color: var(--mat-sys-on-surface-variant);
+      }
+    }
+  }
+
+  .notification-empty-state {
+    padding: 20px 16px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.content {
     padding: 16px;
   }
 
@@ -518,7 +570,7 @@ mat-nav-list {
     gap: 8px;
     box-shadow: 0 4px 15px rgba(45, 212, 191, 0.3);
     border: none;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: filter 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
     .mat-icon {
       font-size: 20px;

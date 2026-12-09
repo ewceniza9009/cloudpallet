@@ -43,3 +43,26 @@
   a, button { vertical-align: middle; }
   > * { margin-left: 0.5rem; &:first-child { margin-left: 0; } }
 }
+
+.numeric-col {
+  text-align: right !important;
+}
+
+.pallet-count-val {
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.skeleton-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.skeleton-table-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}

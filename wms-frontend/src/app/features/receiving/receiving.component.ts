@@ -11,12 +11,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { Subscription, filter } from 'rxjs';
 import { InventoryApiService, ReceivingSessionDto } from '../inventory/inventory-api.service';
+import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'app-receiving',
@@ -31,8 +33,9 @@ import { InventoryApiService, ReceivingSessionDto } from '../inventory/inventory
     MatIconModule,
     MatTableModule,
     MatPaginatorModule,
-    MatProgressSpinnerModule,
     MatSnackBarModule,
+    MatTooltipModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
     MatDatepickerModule,
@@ -45,6 +48,7 @@ export class ReceivingComponent implements OnInit, OnDestroy {
   private inventoryApi = inject(InventoryApiService);
   private snackBar = inject(MatSnackBar);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   // Data Signals
   sessions = signal<ReceivingSessionDto[]>([]);
@@ -137,17 +141,27 @@ export class ReceivingComponent implements OnInit, OnDestroy {
   }
 
   deleteSession(receivingId: string): void {
-    if (!confirm('Are you sure you want to delete this receiving session?')) {
-      return;
-    }
-    this.inventoryApi.deleteReceivingSession(receivingId).subscribe({
-      next: () => {
-        this.snackBar.open('Receiving session deleted.', 'OK', { duration: 3000 });
-        this.loadSessions();
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: 'Delete Receiving Session',
+        message: 'Are you sure you want to delete this receiving session? This action cannot be undone.',
+        confirmButtonText: 'Delete',
       },
-      error: (err) => {
-        this.snackBar.open(`Failed to delete session: ${err.error?.title || 'Error'}`, 'Close', { duration: 5000 });
-      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) {
+        return;
+      }
+      this.inventoryApi.deleteReceivingSession(receivingId).subscribe({
+        next: () => {
+          this.snackBar.open('Receiving session deleted.', 'OK', { duration: 3000 });
+          this.loadSessions();
+        },
+        error: (err) => {
+          this.snackBar.open(`Failed to delete session: ${err.error?.title || 'Error'}`, 'Close', { duration: 5000 });
+        },
+      });
     });
   }
 }

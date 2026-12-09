@@ -50,7 +50,7 @@
   z-index: 20;
   background: rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
   
   &:hover {
     color: #fff;
@@ -68,13 +68,7 @@
   border-radius: 24px !important;
   overflow: hidden;
   padding: 0;
-  transform: translateY(0);
-  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
-
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), 0 0 40px rgba(45, 212, 191, 0.1) !important;
-  }
+  transition: box-shadow 0.3s ease;
 }
 
 .auth-header {
@@ -167,7 +161,7 @@ mat-card-content {
   ::ng-deep .mdc-text-field--outlined {
     background: rgba(0, 0, 0, 0.2) !important;
     border-radius: 12px;
-    transition: all 0.3s ease;
+    transition: background-color 0.2s ease;
     
     &:hover {
       background: rgba(0, 0, 0, 0.3) !important;
@@ -205,7 +199,7 @@ mat-card-content {
   text-transform: uppercase !important;
   background: linear-gradient(135deg, var(--mat-sys-primary) 0%, #0d9488 100%) !important;
   box-shadow: 0 8px 20px rgba(28, 131, 117, 0.3) !important;
-  transition: all 0.3s ease !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
   
   &:hover:not(:disabled) {
     transform: translateY(-2px) !important;
@@ -315,7 +309,7 @@ mat-card-content {
     font-weight: 600;
     text-decoration: none;
     margin-left: 0.25rem;
-    transition: all 0.2s ease;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
     
     &:hover {
       color: #34d399;
