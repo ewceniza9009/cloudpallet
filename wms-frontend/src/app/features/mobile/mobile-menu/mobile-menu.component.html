@@ -1,14 +1,78 @@
 <div class="menu-grid">
-    <div class="welcome-section">
-        <h2>Welcome, {{ authService.currentUser()?.['firstName'] || 'Operator' }}</h2>
-        <p>Select a task to begin</p>
+  <div class="welcome-section">
+    <div class="utility-bar">
+      <button
+        type="button"
+        class="warehouse-chip-btn"
+        [matMenuTriggerFor]="whMenu"
+        aria-label="Switch active warehouse"
+      >
+        <mat-icon class="wh-pin" aria-hidden="true">location_on</mat-icon>
+        <span class="wh-name">{{ getWarehouseName(warehouseState.selectedWarehouseId()) }}</span>
+        <mat-icon class="wh-caret" aria-hidden="true">expand_more</mat-icon>
+      </button>
+
+      <mat-menu #whMenu="matMenu">
+        @for (wh of warehouses(); track wh.id) {
+          <button mat-menu-item (click)="selectWarehouse(wh.id)">
+            <mat-icon>{{ warehouseState.selectedWarehouseId() === wh.id ? 'check_circle' : 'warehouse' }}</mat-icon>
+            <span>{{ wh.name }}</span>
+          </button>
+        }
+      </mat-menu>
+
+      <div class="utility-actions">
+        <button
+          mat-icon-button
+          type="button"
+          class="utility-icon-btn"
+          (click)="toggleTheme()"
+          [attr.aria-label]="isDarkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [matTooltip]="isDarkMode() ? 'Light Mode' : 'Dark Mode'"
+        >
+          <mat-icon>{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          type="button"
+          class="utility-icon-btn logout-icon"
+          (click)="logout()"
+          aria-label="Sign out"
+          matTooltip="Sign Out"
+        >
+          <mat-icon>logout</mat-icon>
+        </button>
+      </div>
     </div>
 
-    <mat-card *ngFor="let item of menuItems" class="menu-card" [routerLink]="item.route"
-        [style.backgroundColor]="item.color">
-        <div class="card-content">
-            <mat-icon [style.color]="item.iconColor">{{ item.icon }}</mat-icon>
-            <span class="label">{{ item.label }}</span>
+    <h2>Welcome, {{ authService.currentUser()?.['firstName'] || 'Operator' }}</h2>
+    <p>Select a handheld workflow to begin</p>
+  </div>
+
+  @for (item of menuItems; track item.route) {
+    <a
+      class="menu-card interactive-card"
+      [ngClass]="item.accentClass"
+      [routerLink]="item.route"
+      [attr.aria-label]="item.label + ' — ' + item.subtitle"
+    >
+      <div class="card-top-row">
+        <div class="card-icon-badge">
+          <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
         </div>
-    </mat-card>
+        @if (taskCounts()[item.key] !== undefined) {
+          <span
+            class="count-pill font-mono tabular-nums"
+            [class.has-pending]="taskCounts()[item.key] > 0"
+          >
+            {{ taskCounts()[item.key] }}
+          </span>
+        }
+      </div>
+      <div class="card-text">
+        <span class="label">{{ item.label }}</span>
+        <span class="subtitle">{{ item.subtitle }}</span>
+      </div>
+    </a>
+  }
 </div>

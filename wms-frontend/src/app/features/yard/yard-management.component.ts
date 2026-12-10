@@ -20,6 +20,7 @@ import {
 } from './yard-api.service';
 import { SelectYardSpotDialogComponent } from './select-yard-spot-dialog/select-yard-spot-dialog.component';
 import { AddManifestDialogComponent } from './add-manifest-dialog/add-manifest-dialog.component';
+import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 
@@ -204,7 +205,16 @@ export class YardManagementComponent implements OnInit {
       });
   }
   vacateSpot(spot: OccupiedYardSpotDto): void {
-    if (confirm(`Are you sure you want to vacate spot ${spot.spotNumber}? This will remove the truck from the yard.`)) {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: 'Vacate Yard Spot',
+        message: `Are you sure you want to vacate spot ${spot.spotNumber}? This will remove the truck from the yard.`,
+        confirmButtonText: 'Vacate',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
       this.yardApi.vacateYardSpot(spot.yardSpotId).subscribe({
         next: () => {
           this.snackBar.open(`Spot ${spot.spotNumber} vacated successfully.`, 'OK', { duration: 5000 });
@@ -214,7 +224,7 @@ export class YardManagementComponent implements OnInit {
           this.snackBar.open(`Failed to vacate spot: ${err.error?.title || 'Unknown error'}`, 'Close', { duration: 7000 });
         }
       });
-    }
+    });
   }
 
   openManifestDialog(appointment: DisplayableYardAppointmentDto): void {

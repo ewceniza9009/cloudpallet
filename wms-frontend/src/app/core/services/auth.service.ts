@@ -99,10 +99,20 @@ export class AuthService {
   private _decodeToken(token: string): DecodedToken | null {
     if (!token) return null;
     try {
-      const payload = token.split('.')[1];
-      return JSON.parse(atob(payload));
+      const base64Url = token.split('.')[1];
+      if (!base64Url) return null;
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+      const decoded = JSON.parse(atob(padded)) as DecodedToken;
+
+      if (decoded?.['exp'] && decoded['exp'] * 1000 <= Date.now()) {
+        localStorage.removeItem(this.TOKEN_KEY);
+        return null;
+      }
+
+      return decoded;
     } catch (e) {
-      console.error("Failed to decode token", e);
+      console.error('Failed to decode token', e);
       return null;
     }
   }

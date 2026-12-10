@@ -1,93 +1,150 @@
 <div class="mobile-container">
-    <app-mobile-header 
-        title="My Picking Tasks" 
-        [subtitle]="pickListGroups().length + ' Accounts Assigned'"
-        [showSearch]="true"
-        [showRefresh]="true"
-        [isLoading]="isLoading()"
-        (refresh)="loadPickList()"
-        (searchToggled)="showSearch.set($event)">
-    </app-mobile-header>
+  <app-mobile-header
+    title="My Picking Tasks"
+    [subtitle]="filteredGroups().length + ' Accounts Assigned'"
+    [showSearch]="true"
+    [showRefresh]="true"
+    [isLoading]="isLoading()"
+    (refresh)="loadPickList()"
+    (searchToggled)="showSearch.set($event)"
+  ></app-mobile-header>
 
-    <div class="search-overlay slide-in-down" *ngIf="showSearch()">
-        <mat-form-field appearance="outline" class="full-width no-bottom">
-            <input matInput placeholder="Filter by SKU, LPN or Location..." [(ngModel)]="searchQuery">
-            <mat-icon matSuffix>manage_search</mat-icon>
-        </mat-form-field>
+  @if (showSearch()) {
+    <div class="search-overlay">
+      <mat-form-field appearance="outline" class="full-width no-bottom">
+        <mat-label>Filter tasks</mat-label>
+        <input
+          matInput
+          placeholder="Filter by SKU, LPN, account or location..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+        @if (searchQuery()) {
+          <button mat-icon-button matSuffix type="button" (click)="searchQuery.set('')" aria-label="Clear filter">
+            <mat-icon>close</mat-icon>
+          </button>
+        } @else {
+          <mat-icon matSuffix>manage_search</mat-icon>
+        }
+      </mat-form-field>
     </div>
+  }
 
-    <div class="content-body">
-        <div *ngIf="isLoading()" class="loading-spinner">
-            <mat-spinner diameter="50"></mat-spinner>
-        </div>
-
-        <div *ngIf="!isLoading() && pickListGroups().length === 0" class="empty-state">
-            <div class="scan-hub no-tasks">
-                <mat-icon class="pulse-icon">assignment_turned_in</mat-icon>
-            </div>
-            <h2>MISSION COMPLETE</h2>
-            <p>All items have been successfully picked.</p>
-        </div>
-
-        <div class="group-list" *ngFor="let group of pickListGroups()">
-            <div class="group-header" (click)="toggleGroup(group.accountId)" [class.expanded]="isGroupExpanded(group.accountId)">
-                <div class="group-info">
-                   <div class="group-name-wrap">
-                        <span class="account">{{ group.accountName }}</span>
-                        <span class="count">{{ group.items.length }} ITEMS</span>
-                   </div>
-                    <mat-icon class="expand-toggle" [class.rotated]="isGroupExpanded(group.accountId)">expand_more</mat-icon>
-                </div>
-                
-                <div class="progress-container">
-                    <mat-progress-bar mode="determinate" [value]="getProgress(group)" 
-                                      [color]="getProgress(group) === 100 ? 'primary' : 'accent'"></mat-progress-bar>
-                    <span class="pct">{{ getProgress(group) | number:'1.0-0' }}% COMPLETE</span>
-                </div>
-            </div>
-
-            <div class="group-items animate-expand" *ngIf="isGroupExpanded(group.accountId)">
-                <div class="pick-card" *ngFor="let item of group.items" [class.pick-done]="item.status === 'Confirmed'">
-                    <div class="card-top">
-                        <div class="location-tag">
-                            <mat-icon>location_on</mat-icon>
-                            <span>{{ item.location }}</span>
-                        </div>
-                        <span class="status-marker" [class.confirmed]="item.status === 'Confirmed'"
-                            [class.short]="item.status === 'Short'">
-                            <span *ngIf="item.status === 'Confirmed'"><mat-icon>done_all</mat-icon></span>
-                            {{ item.status }}
-                        </span>
-                    </div>
-
-                    <div class="item-body">
-                        <div class="sku-row">
-                            <span class="sku">{{ item.sku }}</span>
-                            <span class="qty">Qty <strong>{{ item.quantity }}</strong></span>
-                        </div>
-                        <div class="material">{{ item.material }}</div>
-                    </div>
-
-                    <div class="card-footer" *ngIf="item.status === 'Planned'">
-                        <button mat-flat-button color="accent" class="scan-btn" (click)="openScanDialog(item)">
-                            <mat-icon>qr_code_scanner</mat-icon> SCAN TO PICK
-                        </button>
-                        <button mat-icon-button color="warn" class="short-btn" (click)="markAsShort(item)">
-                            <mat-icon>block</mat-icon>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+  @if (scanFeedback().state !== 'idle' && scanFeedback().message) {
+    <div
+      class="pick-feedback-banner"
+      [class.is-success]="scanFeedback().state === 'success'"
+      [class.is-error]="scanFeedback().state === 'error'"
+      role="status"
+    >
+      <mat-icon aria-hidden="true">{{ scanFeedback().state === 'success' ? 'check_circle' : 'error_outline' }}</mat-icon>
+      <span>{{ scanFeedback().message }}</span>
     </div>
+  }
 
-    <!-- Floating Camera FAB -->
-    <button mat-fab color="accent" class="camera-fab" (click)="startGeneralScan()">
-        <mat-icon>photo_camera</mat-icon>
-    </button>
+  <div class="content-body">
+    @if (isLoading()) {
+      <app-skeleton-loader type="cards" [count]="4"></app-skeleton-loader>
+    } @else if (filteredGroups().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <mat-icon>assignment_turned_in</mat-icon>
+        </div>
+        <h2>{{ searchQuery() ? 'No Matching Picks' : 'All Picks Complete' }}</h2>
+        <p>{{ searchQuery() ? 'Try a different SKU, location, or account filter.' : 'All planned outbound items have been picked.' }}</p>
+      </div>
+    } @else {
+      @for (group of filteredGroups(); track group.accountId) {
+        <div class="group-list">
+          <button
+            type="button"
+            class="group-header"
+            (click)="toggleGroup(group.accountId)"
+            [class.expanded]="isGroupExpanded(group.accountId)"
+            [attr.aria-expanded]="isGroupExpanded(group.accountId)"
+          >
+            <div class="group-info">
+              <div class="group-name-wrap">
+                <span class="account">{{ group.accountName }}</span>
+                <span class="count font-mono tabular-nums">{{ group.items.length }} ITEMS</span>
+              </div>
+              <mat-icon class="expand-toggle" [class.rotated]="isGroupExpanded(group.accountId)">expand_more</mat-icon>
+            </div>
 
-    <div class="camera-missing-toast slide-up" *ngIf="toastMsg()">
-        <mat-icon>warning</mat-icon>
-        <span>{{ toastMsg() }}</span>
-    </div>
+            <div class="progress-container">
+              <mat-progress-bar
+                mode="determinate"
+                [value]="getProgress(group)"
+                [color]="getProgress(group) === 100 ? 'primary' : 'accent'"
+              ></mat-progress-bar>
+              <span class="pct font-mono tabular-nums">{{ getProgress(group) | number:'1.0-0' }}% COMPLETE</span>
+            </div>
+          </button>
+
+          @if (isGroupExpanded(group.accountId)) {
+            <div class="group-items">
+              @for (item of group.items; track item.pickId) {
+                <div class="pick-card" [class.pick-done]="item.status === 'Confirmed'">
+                  <div class="card-top">
+                    <div class="location-tag font-mono tabular-nums">
+                      <mat-icon aria-hidden="true">location_on</mat-icon>
+                      <span>{{ item.location }}</span>
+                    </div>
+                    <span
+                      class="status-marker"
+                      [class.confirmed]="item.status === 'Confirmed'"
+                      [class.short]="item.status === 'Short'"
+                    >
+                      @if (item.status === 'Confirmed') {
+                        <mat-icon aria-hidden="true">done_all</mat-icon>
+                      }
+                      {{ item.status }}
+                    </span>
+                  </div>
+
+                  <div class="item-body">
+                    <div class="sku-row">
+                      <span class="sku font-mono tabular-nums">{{ item.sku }}</span>
+                      <span class="qty">Qty <strong class="font-mono tabular-nums">{{ item.quantity }}</strong></span>
+                    </div>
+                    <div class="material">{{ item.material }}</div>
+                  </div>
+
+                  @if (item.status === 'Planned') {
+                    <div class="card-footer">
+                      <button mat-flat-button color="primary" type="button" class="scan-btn" (click)="openScanDialog(item)">
+                        <mat-icon>qr_code_scanner</mat-icon>
+                        <span>Scan to Pick</span>
+                      </button>
+                      <button
+                        mat-icon-button
+                        color="warn"
+                        type="button"
+                        class="short-btn"
+                        (click)="markAsShort(item)"
+                        aria-label="Mark item as short"
+                      >
+                        <mat-icon>block</mat-icon>
+                      </button>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <button
+    mat-fab
+    color="primary"
+    type="button"
+    class="camera-fab"
+    (click)="startGeneralScan()"
+    aria-label="Open camera barcode scanner"
+  >
+    <mat-icon>photo_camera</mat-icon>
+  </button>
 </div>

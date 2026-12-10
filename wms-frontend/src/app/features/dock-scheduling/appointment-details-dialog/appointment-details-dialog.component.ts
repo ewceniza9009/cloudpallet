@@ -1,11 +1,12 @@
 import { Component, Inject, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { DockAppointmentDto } from '../../../core/models/dock-appointment.dto';
 import { DockApiService } from '../dock-api.service';
+import { ConfirmationDialogComponent } from '../../../shared/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'app-appointment-details-dialog',
@@ -17,7 +18,7 @@ import { DockApiService } from '../dock-api.service';
       <div class="details-grid">
         <div class="detail-item">
           <span class="label">License Plate</span>
-          <span class="value">{{ data.licensePlate || 'Unknown' }}</span>
+          <span class="value font-mono tabular-nums">{{ data.licensePlate || 'Unknown' }}</span>
         </div>
         <div class="detail-item">
           <span class="label">Dock</span>
@@ -31,11 +32,11 @@ import { DockApiService } from '../dock-api.service';
         </div>
         <div class="detail-item">
           <span class="label">Start Time</span>
-          <span class="value">{{ data.startDateTime | date:'medium' }}</span>
+          <span class="value font-mono tabular-nums">{{ data.startDateTime | date:'medium' }}</span>
         </div>
         <div class="detail-item">
           <span class="label">End Time</span>
-          <span class="value">{{ data.endDateTime | date:'medium' }}</span>
+          <span class="value font-mono tabular-nums">{{ data.endDateTime | date:'medium' }}</span>
         </div>
         <!-- Add more fields as needed -->
       </div>
@@ -48,7 +49,7 @@ import { DockApiService } from '../dock-api.service';
   styles: [`
     .details-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
       padding-top: 8px;
     }
@@ -58,37 +59,58 @@ import { DockApiService } from '../dock-api.service';
     }
     .label {
       font-size: 0.75rem;
-      color: #64748b;
-      font-weight: 500;
+      color: var(--mat-sys-on-surface-variant);
+      font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       margin-bottom: 4px;
     }
     .value {
-      font-size: 1rem;
-      color: #1e293b;
+      font-size: 0.95rem;
+      color: var(--mat-sys-on-surface);
       font-weight: 500;
     }
     .status-chip {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 4px;
-      font-size: 0.85rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
       font-weight: 600;
       text-transform: uppercase;
       width: fit-content;
-      
-      &.status-scheduled { background-color: #e8eaf6; color: #1a237e; }
-      &.status-arrived { background-color: #fff3e0; color: #e65100; }
-      &.status-loading { background-color: #e8f5e9; color: #1b5e20; }
-      &.status-completed { background-color: #f5f5f5; color: #424242; }
-      &.status-cancelled { background-color: #ffebee; color: #b71c1c; }
-      &.status-inprogress { background-color: #e3f2fd; color: #0d47a1; }
+      border: 1px solid var(--status-neutral-border);
+      background-color: var(--status-neutral-bg);
+      color: var(--status-neutral-fg);
+
+      &.status-scheduled,
+      &.status-inprogress {
+        background-color: var(--status-info-bg);
+        color: var(--status-info-fg);
+        border-color: var(--status-info-border);
+      }
+      &.status-arrived {
+        background-color: var(--status-warning-bg);
+        color: var(--status-warning-fg);
+        border-color: var(--status-warning-border);
+      }
+      &.status-loading,
+      &.status-completed {
+        background-color: var(--status-success-bg);
+        color: var(--status-success-fg);
+        border-color: var(--status-success-border);
+      }
+      &.status-cancelled {
+        background-color: var(--status-danger-bg);
+        color: var(--status-danger-fg);
+        border-color: var(--status-danger-border);
+      }
     }
   `]
 })
 export class AppointmentDetailsDialogComponent {
   private dockService = inject(DockApiService);
   private snackBar = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
 
   constructor(
     public dialogRef: MatDialogRef<AppointmentDetailsDialogComponent>,
@@ -96,16 +118,25 @@ export class AppointmentDetailsDialogComponent {
   ) {}
 
   cancelAppointment() {
-    if (confirm('Are you sure you want to cancel this appointment?')) {
+    const confirmRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: 'Cancel Appointment',
+        message: 'Are you sure you want to cancel this dock appointment?',
+        confirmButtonText: 'Cancel Appointment',
+      },
+    });
+
+    confirmRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
       this.dockService.cancelAppointment(this.data.id).subscribe({
         next: () => {
           this.snackBar.open('Appointment cancelled successfully', 'OK', { duration: 3000 });
-          this.dialogRef.close(true); // Return true to indicate change
+          this.dialogRef.close(true);
         },
         error: () => {
           this.snackBar.open('Failed to cancel appointment', 'Close', { duration: 3000 });
         }
       });
-    }
+    });
   }
 }

@@ -93,7 +93,7 @@ body {
 }
 
 // Force Material components (except sidebar) to respect the current theme variables
-.mat-mdc-card:not(.sidenav .mat-mdc-card),
+.mat-mdc-card:not(.sidenav .mat-mdc-card):not(.glass-panel),
 .mat-mdc-dialog-container .mdc-dialog__surface,
 .mat-mdc-menu-panel,
 .mat-mdc-select-panel,
@@ -1466,6 +1466,82 @@ mat-autocomplete .autocomplete-viewport {
     text-align: center;
     font-size: 0.85rem;
     color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// ===== COMMAND PALETTE & COLD START BANNER =====
+.cmd-palette-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mat-sys-outline);
+  background: var(--mat-sys-surface-container-low);
+  color: var(--mat-sys-on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--mat-sys-primary);
+  }
+
+  &:hover {
+    border-color: var(--mat-sys-primary);
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.cmd-placeholder {
+  white-space: nowrap;
+}
+
+.cmd-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--mat-sys-outline);
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.command-palette-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+}
+
+.cold-start-banner {
+  position: sticky;
+  top: 64px;
+  z-index: 95;
+  background: var(--status-warning-bg);
+  color: var(--status-warning-fg);
+  border-bottom: 1px solid var(--status-warning-border);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  .cold-start-banner-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 16px;
+  }
+
+  .cold-start-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
   }
 }
 

@@ -12,8 +12,8 @@ import { MatTableModule } from '@angular/material/table';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { SkeletonLoaderComponent } from '../../../shared/components/skeleton-loader/skeleton-loader.component';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatListModule } from '@angular/material/list';
 import { MatDividerModule } from '@angular/material/divider';
@@ -48,7 +48,6 @@ interface SummaryRow {
     MatExpansionModule,
     MatIconModule,
     MatButtonModule,
-    MatProgressSpinnerModule,
     MatTooltipModule,
     MatProgressBarModule,
     MatListModule,
@@ -56,6 +55,7 @@ interface SummaryRow {
     MatInputModule,
     MatFormFieldModule,
     FormsModule,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './inventory-overview.component.html',
   styleUrls: ['./inventory-overview.component.scss'],

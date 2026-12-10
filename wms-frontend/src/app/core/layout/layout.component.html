@@ -249,6 +249,19 @@
 
          <!-- Action Section -->
          <div class="header-section header-actions-bar">
+            <button
+              type="button"
+              class="cmd-palette-trigger"
+              (click)="openCommandPalette()"
+              matTooltip="Quick jump or trace pallet (Ctrl+K)"
+              aria-label="Open command palette"
+            >
+              <mat-icon aria-hidden="true">search</mat-icon>
+              @if (!isMobile()) {
+                <span class="cmd-placeholder">Search or scan LPN...</span>
+                <kbd class="cmd-kbd">Ctrl K</kbd>
+              }
+            </button>
             <div class="signalr-pill" [ngClass]="'state-' + signalRService.connectionState()" [matTooltip]="'Real-time telemetry: ' + signalRService.connectionState()" *ngIf="!isMobile()">
               <span class="signalr-dot" aria-hidden="true"></span>
               <span class="signalr-label">{{ signalRService.connectionState() === 'connected' ? 'Live' : (signalRService.connectionState() === 'reconnecting' ? 'Reconnecting' : 'Offline') }}</span>
@@ -330,6 +343,15 @@
             }
          </mat-menu>
       </mat-toolbar>
+      @if (httpStatus.isServerWakingUp()) {
+        <div class="cold-start-banner" role="status" aria-live="polite">
+          <div class="cold-start-banner-inner">
+            <mat-icon class="cold-start-icon" aria-hidden="true">cloud_sync</mat-icon>
+            <span>Server is waking up or processing a slow request, please wait...</span>
+          </div>
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </div>
+      }
       <main class="content">
          @for (v of [warehouseViewVersion()]; track v) {
            <router-outlet></router-outlet>

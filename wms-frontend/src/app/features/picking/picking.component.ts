@@ -48,6 +48,7 @@ import { environment } from '../../../environments/environment';
 import { WarehouseStateService } from '../../core/services/warehouse-state.service';
 import { Observable } from 'rxjs';
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
 
 interface MaterialDto {
   id: string;
@@ -403,22 +404,30 @@ export class PickingComponent implements OnInit {
   }
 
   deleteItem(item: PickItem): void {
-    if (!confirm(`Are you sure you want to delete this pick item: ${item.material}?`)) {
-      return;
-    }
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: 'Delete Pick Item',
+        message: `Are you sure you want to delete this pick item: ${item.material}?`,
+        confirmButtonText: 'Delete',
+      },
+    });
 
-    this.pickingApi.deletePickItem(item.pickId).subscribe({
-      next: () => {
-        this.snackBar.open('Pick item deleted successfully.', 'OK', { duration: 3000 });
-        this.loadPickList(); // Reload to refresh the list
-      },
-      error: (err) => {
-        this.snackBar.open(
-          `Failed to delete item: ${err.error?.title || 'Unknown error'}`,
-          'Close',
-          { duration: 5000 }
-        );
-      },
+    dialogRef.afterClosed().subscribe((confirmed: boolean) => {
+      if (!confirmed) return;
+
+      this.pickingApi.deletePickItem(item.pickId).subscribe({
+        next: () => {
+          this.snackBar.open('Pick item deleted successfully.', 'OK', { duration: 3000 });
+          this.loadPickList(); // Reload to refresh the list
+        },
+        error: (err) => {
+          this.snackBar.open(
+            `Failed to delete item: ${err.error?.title || 'Unknown error'}`,
+            'Close',
+            { duration: 5000 }
+          );
+        },
+      });
     });
   }
 }

@@ -13,10 +13,7 @@
   </div>
 
   @if (isLoading()) {
-  <div class="spinner-container-page">
-    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-    <p>Loading Dock Status...</p>
-  </div>
+  <app-skeleton-loader type="cards" [count]="6"></app-skeleton-loader>
   } @else {
     <!-- Summary Section -->
     <div class="summary-section">
@@ -24,28 +21,28 @@
         <div class="icon-wrapper"><mat-icon>warehouse</mat-icon></div>
         <div class="content">
           <span class="label">Total Docks</span>
-          <span class="value">{{ totalDocks() }}</span>
+          <span class="value font-mono tabular-nums">{{ totalDocks() }}</span>
         </div>
       </div>
       <div class="summary-card available">
         <div class="icon-wrapper"><mat-icon>check_circle</mat-icon></div>
         <div class="content">
           <span class="label">Available</span>
-          <span class="value">{{ availableDocks() }}</span>
+          <span class="value font-mono tabular-nums">{{ availableDocks() }}</span>
         </div>
       </div>
       <div class="summary-card occupied">
         <div class="icon-wrapper"><mat-icon>local_shipping</mat-icon></div>
         <div class="content">
           <span class="label">Occupied</span>
-          <span class="value">{{ occupiedDocks() }}</span>
+          <span class="value font-mono tabular-nums">{{ occupiedDocks() }}</span>
         </div>
       </div>
       <div class="summary-card utilization">
         <div class="icon-wrapper"><mat-icon>pie_chart</mat-icon></div>
         <div class="content">
           <span class="label">Utilization</span>
-          <span class="value">{{ utilization() }}%</span>
+          <span class="value font-mono tabular-nums">{{ utilization() }}%</span>
         </div>
       </div>
     </div>
@@ -80,7 +77,7 @@
           <div class="occupied-details">
             <div class="detail-row">
               <span class="label">License Plate</span>
-              <span class="value mono">{{ dock.licensePlate || 'N/A' }}</span>
+              <span class="value font-mono tabular-nums">{{ dock.licensePlate || 'N/A' }}</span>
             </div>
             <div class="detail-row">
               <span class="label">Carrier</span>
@@ -88,11 +85,11 @@
             </div>
             <div class="detail-row">
               <span class="label">Arrival</span>
-              <span class="value">{{ dock.arrival | date:'shortTime' }}</span>
+              <span class="value font-mono tabular-nums">{{ dock.arrival | date:'shortTime' }}</span>
             </div>
-            <div class="detail-row highlight">
+            <div class="detail-row highlight" [ngClass]="'dwell-' + getDwellSeverity(dock.arrival)">
               <span class="label">Duration</span>
-              <span class="value">{{ getDuration(dock.arrival) }}</span>
+              <span class="value font-mono tabular-nums">{{ getDuration(dock.arrival) }}</span>
             </div>
           </div>
           }
@@ -107,7 +104,9 @@
             <mat-icon>logout</mat-icon> Vacate
           </button>
           } @else {
-          <div class="no-actions">No Actions Available</div>
+          <button mat-stroked-button color="primary" routerLink="/docks">
+            <mat-icon>event_available</mat-icon> Schedule Appointment
+          </button>
           }
         </div>
       </div>

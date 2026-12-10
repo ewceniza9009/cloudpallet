@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, TitleCasePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -33,14 +34,25 @@ import {
   templateUrl: './pallet-tracer.component.html',
   styleUrls: ['./pallet-tracer.component.scss'],
 })
-export class PalletTracerComponent {
+export class PalletTracerComponent implements OnInit {
   private inventoryApi = inject(InventoryApiService);
   private snackBar = inject(MatSnackBar);
+  private route = inject(ActivatedRoute);
 
   searchControl = new FormControl('', { nonNullable: true });
   isLoading = signal(false);
   searched = signal(false);
   palletHistory = signal<PalletMovementDto[]>([]);
+
+  ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      const code = (params.get('barcode') || params.get('lpn') || '').trim();
+      if (code && code !== this.searchControl.value.trim()) {
+        this.searchControl.setValue(code);
+        this.onSearch();
+      }
+    });
+  }
 
   onSearch(event?: Event): void {
     if (event) {

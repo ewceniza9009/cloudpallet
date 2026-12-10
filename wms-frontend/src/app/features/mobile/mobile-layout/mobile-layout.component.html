@@ -1,9 +1,28 @@
 <div class="mobile-container">
-  <!-- Redundant header removed (LayoutComponent already provides a header) -->
-  
   <main class="mobile-content">
     <router-outlet></router-outlet>
   </main>
 
-  <!-- Bottom Nav removed to declutter mobile experience -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a class="nav-tab" routerLink="/mobile/menu" routerLinkActive="active" aria-label="Handheld menu">
+      <mat-icon aria-hidden="true">grid_view</mat-icon>
+      <span>Menu</span>
+    </a>
+    <a class="nav-tab" routerLink="/mobile/receiving" routerLinkActive="active" aria-label="Receiving">
+      <mat-icon aria-hidden="true">call_received</mat-icon>
+      <span>Receive</span>
+    </a>
+    <a class="nav-tab" routerLink="/mobile/putaway" routerLinkActive="active" aria-label="Putaway">
+      <mat-icon aria-hidden="true">drive_file_move</mat-icon>
+      <span>Putaway</span>
+    </a>
+    <a class="nav-tab" routerLink="/mobile/picking" routerLinkActive="active" aria-label="Picking">
+      <mat-icon aria-hidden="true">checklist</mat-icon>
+      <span>Pick</span>
+    </a>
+    <a class="nav-tab" routerLink="/mobile/shipping" routerLinkActive="active" aria-label="Shipping">
+      <mat-icon aria-hidden="true">local_shipping</mat-icon>
+      <span>Ship</span>
+    </a>
+  </nav>
 </div>

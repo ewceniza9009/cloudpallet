@@ -8,12 +8,11 @@ import {
   computed,
 } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { Subscription } from 'rxjs';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -24,6 +23,7 @@ import {
 } from '../../core/services/signal-r.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { WarehouseStateService } from '../../core/services/warehouse-state.service';
+import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 
 export interface DockStatusDto {
   id: string;
@@ -40,13 +40,14 @@ export interface DockStatusDto {
   standalone: true,
   imports: [
     CommonModule,
+    RouterModule,
     DatePipe,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatTooltipModule,
-    MatProgressSpinnerModule,
     MatButtonToggleModule,
+    SkeletonLoaderComponent,
   ],
   templateUrl: './dock-monitoring.component.html',
   styleUrls: ['./dock-monitoring.component.scss'],
@@ -149,6 +150,18 @@ export class DockMonitoringComponent implements OnInit, OnDestroy {
       return `${hours}h ${minutes}m`;
     }
     return `${minutes}m`;
+  }
+
+  getDwellSeverity(arrivalDate: string | undefined): 'normal' | 'warning' | 'danger' {
+    if (!arrivalDate) return 'normal';
+    const diffHours = (this.now() - new Date(arrivalDate).getTime()) / (1000 * 60 * 60);
+    if (diffHours >= 4) return 'danger';
+    if (diffHours >= 2) return 'warning';
+    return 'normal';
+  }
+
+  scheduleAppointment(): void {
+    this.router.navigate(['/docks']);
   }
 
   startReceiving(dock: DockStatusDto): void {

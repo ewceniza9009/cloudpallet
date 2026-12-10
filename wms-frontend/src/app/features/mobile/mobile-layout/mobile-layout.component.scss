@@ -1,6 +1,7 @@
 .mobile-container {
   min-height: 100vh;
-  background: #0f172a; /* Unified background */
+  background: var(--mat-sys-background);
+  color: var(--mat-sys-on-surface);
   display: flex;
   flex-direction: column;
 }
@@ -10,18 +11,62 @@
   display: flex;
   flex-direction: column;
   position: relative;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom));
 }
 
-/* Ensure material components within mobile containers respect the dark theme */
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  min-height: 60px;
+  padding: 6px env(safe-area-inset-right) max(0.5rem, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.nav-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  &.active {
+    color: var(--mat-sys-primary);
+    background: rgba(var(--mat-sys-primary-rgb), 0.1);
+    font-weight: 700;
+  }
+}
+
 ::ng-deep {
-    .mat-step-header {
-        background: transparent !important;
-    }
-    .mat-step-label {
-        color: rgba(255,255,255,0.7) !important;
-    }
-    .mat-step-label-selected {
-        color: white !important;
-        font-weight: 700 !important;
-    }
+  .mat-step-header {
+    background: transparent !important;
+  }
+  .mat-step-label {
+    color: var(--mat-sys-on-surface-variant) !important;
+  }
+  .mat-step-label-selected {
+    color: var(--mat-sys-on-surface) !important;
+    font-weight: 700 !important;
+  }
 }

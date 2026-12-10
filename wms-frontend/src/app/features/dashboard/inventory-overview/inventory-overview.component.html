@@ -48,11 +48,16 @@
   </div>
 
   @if(isLoading()) {
-  <div class="spinner-container">
-    <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
-    <p>Calibrating location grid...</p>
-  </div>
+  <app-skeleton-loader type="cards" [count]="4"></app-skeleton-loader>
   } @else if(filteredData(); as data) {
+    <div class="utilization-legend" aria-label="Storage utilization legend">
+      <span class="legend-title">Capacity Key:</span>
+      <span class="legend-item"><span class="legend-dot status-empty"></span>Empty</span>
+      <span class="legend-item"><span class="legend-dot status-partial"></span>Optimal (&lt;60%)</span>
+      <span class="legend-item"><span class="legend-dot status-approaching"></span>Moderate (60–90%)</span>
+      <span class="legend-item"><span class="legend-dot status-full"></span>High (&gt;90%)</span>
+      <span class="legend-item"><span class="legend-dot status-over"></span>Over-Capacity</span>
+    </div>
     <mat-expansion-panel class="summary-panel" [expanded]="false">
       <mat-expansion-panel-header>
         <mat-panel-title>High-Level Summary</mat-panel-title>
@@ -137,7 +142,7 @@
                   <ng-template matExpansionPanelContent>
                     <div class="locations-grid">
                       @for(loc of bay.locations; track (loc.row + '-' + loc.column + '-' + loc.level)) {
-                        <mat-card class="main-content-card location-card" [ngClass]="getLocationStatusClass(loc.status, loc.utilization)" [matTooltip]="'Current: ' + (loc.currentWeight | number:'1.1-1') + ' / ' + (loc.capacityWeight | number:'1.1-1') + ' kg'" (click)="openLocationDialog(loc)">
+                        <mat-card class="main-content-card location-card interactive-card" [ngClass]="getLocationStatusClass(loc.status, loc.utilization)" [matTooltip]="'Current: ' + (loc.currentWeight | number:'1.1-1') + ' / ' + (loc.capacityWeight | number:'1.1-1') + ' kg'" (click)="openLocationDialog(loc)">
                           <mat-card-header>
                             <mat-card-title>{{ 'R' + loc.row + 'C' + loc.column + 'L' + loc.level }}</mat-card-title>
                           </mat-card-header>

@@ -1,14 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, effect, inject, signal } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -18,9 +20,11 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { filter, map, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../services/auth.service';
+import { HttpStatusService } from '../services/http-status.service';
 import { NotificationService } from '../services/notification.service';
 import { SignalRService } from '../services/signal-r.service';
 import { WarehouseStateService } from '../services/warehouse-state.service';
+import { CommandPaletteDialogComponent } from '../../shared/components/command-palette/command-palette-dialog.component';
 
 export interface WarehouseDto {
   id: string;
@@ -45,6 +49,8 @@ export interface WarehouseDto {
     MatMenuModule,
     MatBadgeModule,
     MatInputModule,
+    MatDialogModule,
+    MatProgressBarModule,
   ],
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
@@ -54,6 +60,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
   public warehouseState = inject(WarehouseStateService);
   public notificationService = inject(NotificationService);
   public signalRService = inject(SignalRService);
+  public httpStatus = inject(HttpStatusService);
+  private dialog = inject(MatDialog);
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private http = inject(HttpClient);
@@ -257,5 +265,26 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   stopPropagation(event: Event): void {
     event.stopPropagation();
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.openCommandPalette();
+    }
+  }
+
+  openCommandPalette(): void {
+    if (this.dialog.openDialogs.some(d => d.componentInstance instanceof CommandPaletteDialogComponent)) {
+      return;
+    }
+    this.dialog.open(CommandPaletteDialogComponent, {
+      width: 'min(600px, 94vw)',
+      panelClass: 'command-palette-panel',
+      data: {
+        onToggleTheme: () => this.toggleTheme(),
+      },
+    });
   }
 }

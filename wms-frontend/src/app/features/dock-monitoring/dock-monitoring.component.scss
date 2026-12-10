@@ -48,7 +48,7 @@
 
 .dock-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.5rem;
   align-items: stretch;
 }
@@ -65,17 +65,17 @@
   }
 
   &.status-available .dock-header {
-    background: linear-gradient(to right, rgba(16, 185, 129, 0.05), transparent);
-    border-bottom: 1px solid rgba(16, 185, 129, 0.1);
-    .status-badge { background: #ecfdf5; color: #059669; border: 1px solid rgba(16, 185, 129, 0.2); }
-    .dock-icon { color: #059669; }
+    background: linear-gradient(to right, rgba(16, 185, 129, 0.06), transparent);
+    border-bottom: 1px solid var(--status-success-border);
+    .status-badge { background: var(--status-success-bg); color: var(--status-success-fg); border: 1px solid var(--status-success-border); }
+    .dock-icon { color: var(--status-success-fg); }
   }
 
   &.status-occupied .dock-header {
-    background: linear-gradient(to right, rgba(245, 158, 11, 0.05), transparent);
-    border-bottom: 1px solid rgba(245, 158, 11, 0.1);
-    .status-badge { background: #fffbeb; color: #d97706; border: 1px solid rgba(245, 158, 11, 0.2); }
-    .dock-icon { color: #d97706; }
+    background: linear-gradient(to right, rgba(245, 158, 11, 0.06), transparent);
+    border-bottom: 1px solid var(--status-warning-border);
+    .status-badge { background: var(--status-warning-bg); color: var(--status-warning-fg); border: 1px solid var(--status-warning-border); }
+    .dock-icon { color: var(--status-warning-fg); }
   }
 }
 
@@ -140,13 +140,25 @@
       background: rgba(var(--mat-sys-primary-rgb), 0.05);
       margin: 0 -0.5rem;
       padding: 0.5rem;
-      border-radius: 4px;
+      border-radius: 6px;
       .label { color: var(--mat-sys-primary); }
       .value { color: var(--mat-sys-primary); font-weight: 700; }
+
+      &.dwell-warning {
+        background: var(--status-warning-bg);
+        border: 1px solid var(--status-warning-border);
+        .label, .value { color: var(--status-warning-fg); }
+      }
+
+      &.dwell-danger {
+        background: var(--status-danger-bg);
+        border: 1px solid var(--status-danger-border);
+        .label, .value { color: var(--status-danger-fg); }
+      }
     }
 
     .label { font-size: 0.75rem; color: var(--mat-sys-on-surface-variant); font-weight: 600; text-transform: uppercase; }
-    .value { font-size: 0.95rem; font-weight: 500; &.mono { font-family: 'Roboto Mono', monospace; } }
+    .value { font-size: 0.95rem; font-weight: 500; &.mono { font-family: var(--font-mono); } }
   }
 }
 
